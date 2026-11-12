@@ -231,6 +231,14 @@ in
       zle -N edit-command-line
       bindkey -M vicmd vv edit-command-line
 
+      # The default vi-* widgets refuse to delete past the point where insert
+      # mode was last entered (classic vi behaviour). Use the unrestricted
+      # widgets instead, like vim's backspace=indent,eol,start.
+      bindkey -M viins '^?' backward-delete-char
+      bindkey -M viins '^H' backward-delete-char
+      bindkey -M viins '^W' backward-kill-word
+      bindkey -M viins '^U' backward-kill-line
+
       # Note: argcomplete's _python-argcomplete "global" completer is not
       # useful in zsh; see lines 141-146 of that file -- it early-returns
       # to _default unless $service == -default-, which never happens for a
