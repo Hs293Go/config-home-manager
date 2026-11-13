@@ -5,3 +5,6 @@ git:
     - command: delta --{{colorScheme}} --paging=never
     - type: rawGit # git's default diff
       name: default
+os:
+  # OSC 52 copies through the terminal, so it works over ssh as well as locally.
+  copyToClipboardCmd: printf "\033]52;c;$(printf {{text}} | base64 -w 0)\a" > /dev/tty
