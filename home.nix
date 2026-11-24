@@ -100,6 +100,7 @@ in
     yaml-language-server
     bash-language-server
     typescript-language-server
+    vue-language-server
     cmake-language-server
     texlab
     taplo
@@ -188,6 +189,11 @@ in
           latex
           markdown
           markdown_inline
+          javascript
+          typescript
+          vue
+          css
+          html
           toml
           xml
           json
@@ -207,6 +213,7 @@ in
     initLua = ''
       vim.g.nix_plugins = { "markdown-preview.nvim", "nvim-treesitter", "nvim-treesitter-textobjects",
         "nvim-treesitter-context", "blink.cmp", "blink.compat", "LuaSnip" }
+      vim.g.vue_ts_plugin = "${pkgs.vue-language-server}/lib/language-tools/packages/language-server"
     '';
   };
 
