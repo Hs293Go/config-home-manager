@@ -297,6 +297,31 @@ in
     fi
   '';
 
+  # Claude Code rewrites ~/.claude/settings.json itself (/config, /model), so it
+  # stays a real, writable, machine-local file. Each switch deep-merges the
+  # shared keys over it; shared keys win, machine-only keys (autoMode, hooks)
+  # are kept. jq replaces arrays wholesale, so keep list-valued keys out of the
+  # shared file. Invalid JSON in the local file fails the switch.
+  home.activation.claudeSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    claude_settings="${config.home.homeDirectory}/.claude/settings.json"
+    claude_shared="${./dotfiles/claude/settings.shared.json}"
+    run mkdir -p "$(dirname "$claude_settings")"
+    if [[ -e $claude_settings ]]; then
+      claude_merged=$(${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$claude_settings" "$claude_shared")
+    else
+      claude_merged=$(${pkgs.jq}/bin/jq . "$claude_shared")
+    fi
+    if [[ ! -v DRY_RUN ]]; then
+      printf '%s\n' "$claude_merged" > "$claude_settings.hm-tmp"
+      mv "$claude_settings.hm-tmp" "$claude_settings"
+    fi
+    # The shared CLAUDE.md imports this machine-local file; make sure it exists.
+    claude_local_md="${config.home.homeDirectory}/.claude/CLAUDE.local.md"
+    if [[ ! -e $claude_local_md ]]; then
+      run touch "$claude_local_md"
+    fi
+  '';
+
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
@@ -364,6 +389,9 @@ in
     ".config/just/justfile".source = ./dotfiles/justfile;
     ".config/distrobox/ros-humble.ini".source = ./dotfiles/distrobox/ros-humble.ini;
     ".config/distrobox/ros-humble-setup.sh".source = ./dotfiles/distrobox/ros-humble-setup.sh;
+    ".claude/CLAUDE.md".source = ./dotfiles/claude/CLAUDE.md;
+    ".claude/keybindings.json".source = ./dotfiles/claude/keybindings.json;
+    ".claude/statusline-command.sh".source = ./dotfiles/claude/statusline-command.sh;
     # # Building this configuration will create a copy of 'dotfiles/screenrc' in
     # # the Nix store. Activating the configuration will then make '~/.screenrc' a
     # # symlink to the Nix store copy.

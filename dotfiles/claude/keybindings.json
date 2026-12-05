@@ -1,0 +1,37 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-keybindings.json",
+  "$docs": "https://code.claude.com/docs/en/keybindings",
+  "bindings": [
+    {
+      "context": "Global",
+      "bindings": {
+        "meta+c": "app:interrupt"
+      }
+    },
+    {
+      "context": "Chat",
+      "bindings": {
+        "escape": null
+      }
+    },
+    {
+      "context": "HistorySearch",
+      "bindings": {
+        "escape": "historySearch:cancel"
+      }
+    },
+    {
+      "context": "Task",
+      "bindings": {
+        "ctrl+x ctrl+b": null
+      }
+    },
+    {
+      "context": "Scroll",
+      "bindings": {
+        "meta+shift+k": "scroll:pageUp",
+        "meta+shift+j": "scroll:pageDown"
+      }
+    }
+  ]
+}
